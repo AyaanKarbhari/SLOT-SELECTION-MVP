@@ -9,18 +9,30 @@ import type { FacultyTopic, SessionCard, Slot } from "@/lib/types";
 
 type Props = {
   faculty: { id: string; full_name: string }[];
+  branches: { id: string; name: string }[];
   topics: FacultyTopic[];
   openSessions: SessionCard[];
 };
 
-export function NewSessionForm({ faculty, topics, openSessions }: Props) {
+export function NewSessionForm({ faculty, branches, topics, openSessions }: Props) {
   const [facultyId, setFacultyId] = useState("");
   const [topicId, setTopicId] = useState("");
   const [slot, setSlot] = useState<Slot | null>(null);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slotError, setSlotError] = useState<string>();
+  const [question, setQuestion] = useState("");
   const [loading, startLoading] = useTransition();
   const [state, action] = useActionState(createSession, undefined);
+  const [submitting, startSubmit] = useTransition();
+  const branchName = (id: string) => branches.find((b) => b.id === id)?.name ?? "";
+
+  // Submit without React's automatic form reset, so an error (for example
+  // "slot just taken") keeps the student's choices and question on screen.
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    startSubmit(() => action(data));
+  }
 
   const facultyTopics = topics.filter((t) => t.faculty_id === facultyId);
   const sameTopic = openSessions.filter((s) => s.topic_id === topicId && s.participant_count < s.cap);
@@ -52,7 +64,7 @@ export function NewSessionForm({ faculty, topics, openSessions }: Props) {
   const select = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2";
 
   return (
-    <form action={action} className="mt-6 space-y-6">
+    <form onSubmit={submit} className="mt-6 space-y-6">
       <div>
         <label className={label} htmlFor="faculty">
           Faculty
@@ -128,6 +140,9 @@ export function NewSessionForm({ faculty, topics, openSessions }: Props) {
               <div key={daySlots[0].starts_at}>
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                   {formatDay(daySlots[0].starts_at)}
+                  <span className="ml-2 normal-case tracking-normal text-slate-400">
+                    at {[...new Set(daySlots.map((s) => branchName(s.branch_id)))].join(", ")}
+                  </span>
                 </p>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {daySlots.map((s) => {
@@ -174,10 +189,12 @@ export function NewSessionForm({ faculty, topics, openSessions }: Props) {
             rows={3}
             className={select}
             placeholder="What exactly are you stuck on?"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
             required
           />
           <div className="mt-4 flex items-center gap-3">
-            <SubmitButton>Open session</SubmitButton>
+            <SubmitButton busy={submitting}>Open session</SubmitButton>
             <span className="text-sm text-slate-500">{formatSlot(slot.starts_at, slot.ends_at)}</span>
           </div>
           <FormMessage state={state} />

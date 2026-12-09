@@ -8,13 +8,17 @@ export function SubmitButton({
   variant = "primary",
   name,
   value,
+  busy,
 }: {
   children: React.ReactNode;
   variant?: "primary" | "secondary" | "danger";
   name?: string;
   value?: string;
+  /** Pass when the form submits through onSubmit rather than a form action. */
+  busy?: boolean;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = busy ?? status.pending;
   const styles = {
     primary: "bg-brand text-white hover:bg-blue-800",
     secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
