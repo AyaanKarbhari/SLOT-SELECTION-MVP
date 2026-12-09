@@ -1,0 +1,123 @@
+-- Demo data: one institute with two branches, three faculty, six students,
+-- a small JEE syllabus, and published timetables for this week and next.
+-- Dates are relative to today, so the demo always has upcoming slots.
+--
+-- Demo logins (add these as test phone numbers with OTP 123456):
+--   Owner          +91 99000 00000
+--   Branch admin   +91 99000 00009 (Manjalpur)
+--   Faculty        +91 99000 00101 Rohan Shah (Physics, both branches)
+--                  +91 99000 00102 Neha Patel (Chemistry, Alkapuri)
+--                  +91 99000 00103 Arjun Mehta (Maths, Manjalpur)
+--   Students       +91 99000 00001 ... +91 99000 00006
+
+insert into public.institutes (id, name) values
+  ('00000000-0000-4000-a000-000000000001', 'Demo Coaching Institute');
+
+insert into public.branches (id, institute_id, name, address) values
+  ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000001', 'Alkapuri', 'Alkapuri, Vadodara'),
+  ('00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000001', 'Manjalpur', 'Manjalpur, Vadodara');
+
+insert into public.members (id, institute_id, phone, full_name, role, home_branch_id) values
+  ('00000000-0000-4000-c000-000000000000', '00000000-0000-4000-a000-000000000001', '919900000000', 'Institute Owner', 'owner', null),
+  ('00000000-0000-4000-c000-000000000009', '00000000-0000-4000-a000-000000000001', '919900000009', 'Manjalpur Admin', 'branch_admin', '00000000-0000-4000-b000-000000000002'),
+  ('00000000-0000-4000-c000-000000000101', '00000000-0000-4000-a000-000000000001', '919900000101', 'Rohan Shah', 'faculty', '00000000-0000-4000-b000-000000000001'),
+  ('00000000-0000-4000-c000-000000000102', '00000000-0000-4000-a000-000000000001', '919900000102', 'Neha Patel', 'faculty', '00000000-0000-4000-b000-000000000001'),
+  ('00000000-0000-4000-c000-000000000103', '00000000-0000-4000-a000-000000000001', '919900000103', 'Arjun Mehta', 'faculty', '00000000-0000-4000-b000-000000000002'),
+  ('00000000-0000-4000-c000-000000000001', '00000000-0000-4000-a000-000000000001', '919900000001', 'Aarav Joshi', 'student', '00000000-0000-4000-b000-000000000001'),
+  ('00000000-0000-4000-c000-000000000002', '00000000-0000-4000-a000-000000000001', '919900000002', 'Diya Desai', 'student', '00000000-0000-4000-b000-000000000001'),
+  ('00000000-0000-4000-c000-000000000003', '00000000-0000-4000-a000-000000000001', '919900000003', 'Kabir Trivedi', 'student', '00000000-0000-4000-b000-000000000001'),
+  ('00000000-0000-4000-c000-000000000004', '00000000-0000-4000-a000-000000000001', '919900000004', 'Isha Pandya', 'student', '00000000-0000-4000-b000-000000000002'),
+  ('00000000-0000-4000-c000-000000000005', '00000000-0000-4000-a000-000000000001', '919900000005', 'Vivaan Rao', 'student', '00000000-0000-4000-b000-000000000002'),
+  ('00000000-0000-4000-c000-000000000006', '00000000-0000-4000-a000-000000000001', '919900000006', 'Meera Iyer', 'student', '00000000-0000-4000-b000-000000000002');
+
+insert into public.branch_admins (member_id, branch_id, institute_id) values
+  ('00000000-0000-4000-c000-000000000009', '00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000001');
+
+insert into public.faculty (member_id, institute_id, default_cap, default_room) values
+  ('00000000-0000-4000-c000-000000000101', '00000000-0000-4000-a000-000000000001', 8, 'Cabin 2'),
+  ('00000000-0000-4000-c000-000000000102', '00000000-0000-4000-a000-000000000001', null, 'Cabin 1'),
+  ('00000000-0000-4000-c000-000000000103', '00000000-0000-4000-a000-000000000001', 6, 'Room 4');
+
+insert into public.faculty_branches (faculty_id, branch_id, institute_id, room) values
+  ('00000000-0000-4000-c000-000000000101', '00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000001', 'Cabin 2'),
+  ('00000000-0000-4000-c000-000000000101', '00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000001', 'Room 1'),
+  ('00000000-0000-4000-c000-000000000102', '00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000001', 'Cabin 1'),
+  ('00000000-0000-4000-c000-000000000103', '00000000-0000-4000-b000-000000000002', '00000000-0000-4000-a000-000000000001', 'Room 4');
+
+-- Doubt hours: Rohan Shah is at Alkapuri Mon/Wed/Fri and Manjalpur Tue/Thu/Sat.
+insert into public.doubt_hours (institute_id, faculty_id, branch_id, weekday, start_time, end_time)
+select '00000000-0000-4000-a000-000000000001', f, b, d, '14:00', '18:00'
+from (values
+  ('00000000-0000-4000-c000-000000000101'::uuid, '00000000-0000-4000-b000-000000000001'::uuid, array[1, 3, 5]),
+  ('00000000-0000-4000-c000-000000000101'::uuid, '00000000-0000-4000-b000-000000000002'::uuid, array[2, 4, 6]),
+  ('00000000-0000-4000-c000-000000000102'::uuid, '00000000-0000-4000-b000-000000000001'::uuid, array[1, 2, 3, 4, 5, 6]),
+  ('00000000-0000-4000-c000-000000000103'::uuid, '00000000-0000-4000-b000-000000000002'::uuid, array[1, 2, 3, 4, 5, 6])
+) as v(f, b, days), unnest(v.days) as d;
+
+insert into public.batches (id, institute_id, branch_id, name, course, whatsapp_group_label) values
+  ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-b000-000000000001', 'JEE 12th Morning', 'JEE', 'JEE 12 Morning - Alkapuri'),
+  ('00000000-0000-4000-d000-000000000002', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-b000-000000000002', 'JEE 11th Evening', 'JEE', 'JEE 11 Evening - Manjalpur');
+
+insert into public.student_batches (student_id, batch_id, institute_id)
+select m.id,
+       case when m.home_branch_id = '00000000-0000-4000-b000-000000000001'
+            then '00000000-0000-4000-d000-000000000001'::uuid
+            else '00000000-0000-4000-d000-000000000002'::uuid end,
+       m.institute_id
+from public.members m where m.role = 'student';
+
+-- Syllabus: Course -> Subject -> Chapter -> Topic
+insert into public.syllabus_nodes (id, institute_id, parent_id, level, name, sort) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-a000-000000000001', null, 'course', 'JEE', 1),
+  ('00000000-0000-4000-e000-000000000010', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000001', 'subject', 'Physics', 1),
+  ('00000000-0000-4000-e000-000000000020', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000001', 'subject', 'Chemistry', 2),
+  ('00000000-0000-4000-e000-000000000030', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000001', 'subject', 'Mathematics', 3),
+  ('00000000-0000-4000-e000-000000000011', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000010', 'chapter', 'Mechanics', 1),
+  ('00000000-0000-4000-e000-000000000012', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000010', 'chapter', 'Electrostatics', 2),
+  ('00000000-0000-4000-e000-000000000021', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000020', 'chapter', 'Physical Chemistry', 1),
+  ('00000000-0000-4000-e000-000000000031', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000030', 'chapter', 'Calculus', 1),
+  ('00000000-0000-4000-e000-000000000101', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000011', 'topic', 'Laws of Motion', 1),
+  ('00000000-0000-4000-e000-000000000102', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000011', 'topic', 'Rotational Motion', 2),
+  ('00000000-0000-4000-e000-000000000103', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000012', 'topic', 'Coulomb''s Law', 1),
+  ('00000000-0000-4000-e000-000000000201', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000021', 'topic', 'Ionic Equilibrium', 1),
+  ('00000000-0000-4000-e000-000000000202', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000021', 'topic', 'Thermodynamics', 2),
+  ('00000000-0000-4000-e000-000000000301', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000031', 'topic', 'Limits and Continuity', 1),
+  ('00000000-0000-4000-e000-000000000302', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-e000-000000000031', 'topic', 'Definite Integration', 2);
+
+insert into public.faculty_topics (faculty_id, topic_id, institute_id) values
+  ('00000000-0000-4000-c000-000000000101', '00000000-0000-4000-e000-000000000101', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000101', '00000000-0000-4000-e000-000000000102', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000101', '00000000-0000-4000-e000-000000000103', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000102', '00000000-0000-4000-e000-000000000201', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000102', '00000000-0000-4000-e000-000000000202', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000103', '00000000-0000-4000-e000-000000000301', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000103', '00000000-0000-4000-e000-000000000302', '00000000-0000-4000-a000-000000000001');
+
+-- Published timetables for this week and next, at both branches.
+insert into public.timetable_weeks (id, institute_id, branch_id, week_start, status, source_file)
+select gen_random_uuid(), '00000000-0000-4000-a000-000000000001', b.id, w.week_start, 'published', 'seed'
+from public.branches b
+cross join (
+  select date_trunc('week', (now() at time zone 'Asia/Kolkata'))::date + o as week_start
+  from unnest(array[0, 7]) o
+) w;
+
+-- Morning lectures Mon-Sat for everyone at their home branch, plus one
+-- afternoon lecture for Rohan Shah at Manjalpur every Wednesday (the day he
+-- is at Alkapuri), which blocks his Alkapuri slots from 14:30 to 16:30 once
+-- the 30-minute travel buffer is applied.
+insert into public.timetable_entries (institute_id, week_id, branch_id, faculty_id, day, start_time, end_time, subject, batch_id, room)
+select tw.institute_id, tw.id, tw.branch_id, l.faculty_id, tw.week_start + (l.weekday - 1), l.start_time, l.end_time, l.subject, l.batch_id, l.room
+from public.timetable_weeks tw
+join (values
+  ('00000000-0000-4000-b000-000000000001'::uuid, '00000000-0000-4000-c000-000000000101'::uuid, array[1, 3, 5], '09:00'::time, '11:00'::time, 'Physics', '00000000-0000-4000-d000-000000000001'::uuid, 'Hall A'),
+  ('00000000-0000-4000-b000-000000000002'::uuid, '00000000-0000-4000-c000-000000000101'::uuid, array[2, 4, 6], '09:00'::time, '11:00'::time, 'Physics', '00000000-0000-4000-d000-000000000002'::uuid, 'Hall 1'),
+  ('00000000-0000-4000-b000-000000000002'::uuid, '00000000-0000-4000-c000-000000000101'::uuid, array[3],       '15:00'::time, '16:00'::time, 'Physics', '00000000-0000-4000-d000-000000000002'::uuid, 'Hall 1'),
+  ('00000000-0000-4000-b000-000000000001'::uuid, '00000000-0000-4000-c000-000000000102'::uuid, array[1, 2, 3, 4, 5, 6], '11:00'::time, '13:00'::time, 'Chemistry', '00000000-0000-4000-d000-000000000001'::uuid, 'Hall A'),
+  ('00000000-0000-4000-b000-000000000002'::uuid, '00000000-0000-4000-c000-000000000103'::uuid, array[1, 2, 3, 4, 5, 6], '09:00'::time, '12:00'::time, 'Mathematics', '00000000-0000-4000-d000-000000000002'::uuid, 'Hall 1')
+) as v(branch_id, faculty_id, weekdays, start_time, end_time, subject, batch_id, room)
+  on v.branch_id = tw.branch_id
+cross join lateral (
+  select v.faculty_id, d as weekday, v.start_time, v.end_time, v.subject, v.batch_id, v.room
+  from unnest(v.weekdays) d
+) l;
