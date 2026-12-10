@@ -1,5 +1,7 @@
 import { headers } from "next/headers";
-import { Shell } from "@/components/nav";
+import { Send } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { buttonClass } from "@/components/styles";
 import { requireRole } from "@/lib/auth";
 import { formatDay, formatTime, localDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +12,7 @@ import { CopyButton } from "./copy-button";
 // sessions at that batch's branch. "Send" opens WhatsApp with the text filled
 // in; the admin picks the batch group. No WhatsApp API needed.
 export default async function Digest() {
-  const me = await requireRole("owner", "branch_admin");
+  await requireRole("owner", "branch_admin");
   const supabase = await createClient();
   const host = (await headers()).get("host");
   const appUrl = `${host?.startsWith("localhost") ? "http" : "https"}://${host}`;
@@ -33,12 +35,12 @@ export default async function Digest() {
   const list = (sessions ?? []) as SessionCard[];
 
   return (
-    <Shell me={me}>
-      <h1 className="text-xl font-semibold">Today&apos;s digest</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        {formatDay(new Date().toISOString())}. Tap Send for each batch, then pick its WhatsApp group.
-      </p>
-      <div className="mt-6 space-y-4">
+    <>
+      <PageHeader
+        title="Today's digest"
+        subtitle={`${formatDay(new Date().toISOString())}. Send each batch its message, then pick the batch's WhatsApp group.`}
+      />
+      <div className="grid gap-3 md:gap-4">
         {(batches ?? []).map((b) => {
           const branchSessions = list.filter((s) => s.branch_id === b.branch_id);
           const branchName = (b.branches as unknown as { name: string } | null)?.name ?? "";
@@ -54,12 +56,12 @@ export default async function Digest() {
             `Join or start one: ${appUrl}/sessions`,
           ].join("\n");
           return (
-            <div key={b.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-semibold">{b.name}</h2>
-                  <p className="text-xs text-slate-500">
-                    {branchName} · group: {b.whatsapp_group_label ?? "not set"}
+            <article key={b.id} className="sq bg-surface p-4 [--sq-r:16px] md:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-serif text-card font-semibold text-ink">{b.name}</h2>
+                  <p className="text-meta text-ink-2">
+                    {branchName} · WhatsApp group: {b.whatsapp_group_label ?? "not set"}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -68,20 +70,21 @@ export default async function Digest() {
                     href={`https://wa.me/?text=${encodeURIComponent(message)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-lg bg-[#25D366] px-4 py-2 text-sm font-medium text-white"
+                    className={buttonClass("primary")}
                   >
+                    <Send aria-hidden className="size-4" />
                     Send
                   </a>
                 </div>
               </div>
-              <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 font-sans text-sm text-slate-700">
+              <pre className="sq mt-4 bg-page p-3.5 font-sans text-meta whitespace-pre-wrap text-ink [overflow-wrap:anywhere] [--sq-r:12px]">
                 {message}
               </pre>
-            </div>
+            </article>
           );
         })}
-        {!batches?.length && <p className="text-sm text-slate-500">No batches set up yet.</p>}
+        {!batches?.length && <p className="text-meta text-ink-2">No batches set up yet.</p>}
       </div>
-    </Shell>
+    </>
   );
 }

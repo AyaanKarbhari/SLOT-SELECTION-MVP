@@ -20,6 +20,14 @@ export const getMe = cache(async (): Promise<Member> => {
   return member as Member;
 });
 
+/** The signed-in member plus what the app shell shows (institute name). */
+export const getShellData = cache(async () => {
+  const me = await getMe();
+  const supabase = await createClient();
+  const { data } = await supabase.from("institutes").select("name").eq("id", me.institute_id).maybeSingle();
+  return { me, instituteName: (data?.name as string | undefined) ?? "Doubt Sessions" };
+});
+
 export async function requireRole(...roles: Role[]) {
   const me = await getMe();
   if (!roles.includes(me.role)) redirect("/");

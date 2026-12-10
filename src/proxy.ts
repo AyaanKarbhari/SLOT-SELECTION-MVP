@@ -5,6 +5,10 @@ import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 // Refreshes the Supabase login cookie on every request and sends signed-out
 // visitors to /login. Real permission checks happen in the database.
 export async function proxy(request: NextRequest) {
+  // Sample-data design page, only when explicitly enabled (never on the live site).
+  if (request.nextUrl.pathname.startsWith("/design-preview") && process.env.DESIGN_PREVIEW === "1") {
+    return NextResponse.next();
+  }
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {

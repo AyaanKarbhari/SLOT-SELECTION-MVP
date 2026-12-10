@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { buttonClass } from "@/components/ui";
 
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
-      className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+      className={buttonClass("secondary")}
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setCopied(true);

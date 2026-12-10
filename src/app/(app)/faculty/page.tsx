@@ -1,5 +1,5 @@
-import { Shell } from "@/components/nav";
-import { StatusBadge } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
+import { isOff, StatusLine } from "@/components/session-status";
 import { requireRole } from "@/lib/auth";
 import { formatDay, formatTime, localDate, topicPath } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -41,29 +41,26 @@ export default async function FacultySessions() {
     const started = new Date(s.starts_at) <= now;
     const list = bySession.get(s.id) ?? [];
     return (
-      <div key={s.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm text-slate-500">
-              {formatDay(s.starts_at)} · {formatTime(s.starts_at)} · {s.branch_name}
-              {s.room ? ` · ${s.room}` : ""}
-            </p>
-            <h3 className="font-semibold">{s.topic_name}</h3>
-            <p className="text-xs text-slate-500">{topicPath(s)}</p>
-          </div>
-          <div className="text-right">
-            <StatusBadge status={s.status} />
-            <p className="mt-1 text-xs text-slate-500">
-              {s.participant_count}/{s.cap} students
-            </p>
-          </div>
+      <article key={s.id} className="sq bg-surface p-4 [--sq-r:16px] md:p-5">
+        <p className="text-meta text-ink-2">
+          <span className={`font-semibold text-ink ${isOff(s) ? "line-through decoration-1" : ""}`}>
+            {formatDay(s.starts_at)}, {formatTime(s.starts_at)}
+          </span>
+          {" · "}
+          {s.branch_name}
+          {s.room ? ` · ${s.room}` : ""}
+        </p>
+        <h3 className="mt-1 font-serif text-card font-semibold text-ink">{s.topic_name}</h3>
+        <p className="text-label text-ink-2">{topicPath(s)}</p>
+        <div className="mt-3">
+          <StatusLine s={s} compact />
         </div>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-4 divide-y divide-line border-t border-line">
           {list.map((p) => (
-            <li key={p.student_id} className="flex items-start justify-between gap-3 py-2">
-              <div>
-                <span className="font-medium">{p.first_name}</span>
-                <p className="text-slate-700">{p.question}</p>
+            <li key={p.student_id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-meta font-semibold text-ink">{p.first_name}</p>
+                <p className="text-body text-ink [overflow-wrap:anywhere]">{p.question}</p>
               </div>
               {started && ["open", "full", "completed"].includes(s.status) && (
                 <AttendanceButtons sessionId={s.id} studentId={p.student_id} current={p.attendance} />
@@ -73,26 +70,29 @@ export default async function FacultySessions() {
         </ul>
         {s.status === "pending" && <DecisionForm sessionId={s.id} />}
         {["open", "full"].includes(s.status) && !started && <CancelForm sessionId={s.id} />}
-      </div>
+      </article>
     );
   };
 
   return (
-    <Shell me={me}>
-      <h1 className="text-xl font-semibold">My doubt sessions</h1>
+    <>
+      <PageHeader title="My doubt sessions" subtitle="Today and upcoming" />
       {pending.length > 0 && (
-        <>
-          <h2 className="mt-6 text-sm font-medium uppercase tracking-wide text-amber-700">
-            Waiting for your approval ({pending.length})
+        <section className="mb-8">
+          <h2 className="mb-3 flex items-center gap-2 font-serif text-heading font-semibold text-ink md:text-heading-lg">
+            Waiting for your approval
+            <span className="font-sans text-meta font-normal text-ink-2">({pending.length})</span>
           </h2>
-          <div className="mt-2 space-y-3">{pending.map(card)}</div>
-        </>
+          <div className="grid gap-3 md:gap-4">{pending.map(card)}</div>
+        </section>
       )}
-      <h2 className="mt-6 text-sm font-medium uppercase tracking-wide text-slate-500">Today and upcoming</h2>
-      <div className="mt-2 space-y-3">
+      <h2 className="mb-3 font-serif text-heading font-semibold text-ink md:text-heading-lg">Booked sessions</h2>
+      <div className="grid gap-3 md:gap-4">
         {rest.map(card)}
-        {!rest.length && <p className="text-sm text-slate-500">No sessions booked yet.</p>}
+        {!rest.length && (
+          <p className="sq bg-surface px-5 py-6 text-body text-ink-2 [--sq-r:16px]">No sessions booked yet.</p>
+        )}
       </div>
-    </Shell>
+    </>
   );
 }

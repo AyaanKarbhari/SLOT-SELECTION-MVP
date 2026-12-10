@@ -62,6 +62,23 @@ npm test
 
 Runs the real migration and seed in an in-memory Postgres (PGlite) and checks the booking rules: slot building with the travel buffer, caps, the approval flow, ownership hand-over, the open-session limit, double booking, and that one institute can't see another's data.
 
+## Design and device checks
+
+**Design preview.** Start the app with `DESIGN_PREVIEW=1 npm run dev` and open `/design-preview` to see every card state, the filters and the controls with sample data, no database needed. Without that setting the page doesn't exist, so it never appears on the live site.
+
+**Device tests.** Playwright runs the screens on the Safari engine (WebKit, as on every iPhone and iPad), Chrome (Android) and Firefox at real device sizes, and checks there's no sideways scrolling, every tap target is at least 44 px, no text is under 12.5 px, fields don't trigger iPhone zoom, and the tab bar or sidebar fits the screen.
+
+```bash
+npx playwright install                       # once
+DESIGN_PREVIEW=1 npm run build && DESIGN_PREVIEW=1 npm start &
+npm run test:devices -- --update-snapshots   # first run saves reference screenshots
+npm run test:devices                         # later runs compare against them
+```
+
+Add `E2E_LOGIN=1 BASE_URL=https://your-site` to also check the signed-in pages with the demo student (needs the demo test numbers in Supabase).
+
+**Look.** Light theme only. Titles use Source Serif 4 and text uses IBM Plex Sans, both self-hosted in `src/app/fonts` (SIL Open Font License). Colours, type sizes and corner radii are tokens in `src/app/globals.css`. Rounded shapes use smooth (G2) corners: `corner-shape: squircle` where the browser supports it, and `src/components/squircle-fallback.tsx` on Safari and Firefox.
+
 ## How it's put together
 
 ```

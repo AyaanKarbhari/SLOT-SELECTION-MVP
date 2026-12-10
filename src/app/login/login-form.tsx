@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { buttonClass, fieldClass } from "@/components/ui";
 
 // Supabase Auth stores phones as country code + number, digits only.
 function normalise(input: string) {
@@ -44,16 +45,16 @@ export function LoginForm() {
     router.refresh();
   }
 
-  const input = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand focus:outline-none";
-  const button = "mt-4 w-full rounded-lg bg-brand px-4 py-2.5 font-medium text-white disabled:opacity-50";
+  const input = `${fieldClass} mt-1.5`;
+  const button = buttonClass("primary", "mt-5 w-full");
 
   return step === "phone" ? (
     <form onSubmit={sendCode} className="mt-6">
-      <label className="text-sm font-medium" htmlFor="phone">
+      <label className="text-meta font-medium text-ink" htmlFor="phone">
         Phone number
       </label>
       <div className="flex items-center gap-2">
-        <span className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600">+91</span>
+        <span className="sq mt-1.5 bg-page px-3.5 py-3 text-body text-ink-2 [--sq-r:12px]">+91</span>
         <input
           id="phone"
           className={input}
@@ -65,14 +66,14 @@ export function LoginForm() {
           required
         />
       </div>
-      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-meta text-stop">{error}</p>}
       <button className={button} disabled={busy}>
         {busy ? "Sending…" : "Send code"}
       </button>
     </form>
   ) : (
     <form onSubmit={verify} className="mt-6">
-      <label className="text-sm font-medium" htmlFor="code">
+      <label className="text-meta font-medium text-ink" htmlFor="code">
         Code sent to +{normalise(phone)}
       </label>
       <input
@@ -85,11 +86,11 @@ export function LoginForm() {
         onChange={(e) => setCode(e.target.value)}
         required
       />
-      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-meta text-stop">{error}</p>}
       <button className={button} disabled={busy}>
         {busy ? "Checking…" : "Sign in"}
       </button>
-      <button type="button" onClick={() => setStep("phone")} className="mt-2 w-full text-sm text-slate-500">
+      <button type="button" onClick={() => setStep("phone")} className={buttonClass("quiet", "mt-2 w-full")}>
         Use a different number
       </button>
     </form>

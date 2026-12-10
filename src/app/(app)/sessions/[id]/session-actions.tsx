@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { joinSession, leaveSession } from "@/app/actions";
-import { FormMessage, SubmitButton } from "@/components/ui";
+import { fieldClass, FormMessage, SubmitButton } from "@/components/ui";
 
 export function JoinForm({ sessionId }: { sessionId: string }) {
   const [state, action] = useActionState(joinSession, undefined);
@@ -15,23 +15,26 @@ export function JoinForm({ sessionId }: { sessionId: string }) {
     startSubmit(() => action(data));
   }
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-4">
+    <form onSubmit={submit} className="sq bg-surface p-4 [--sq-r:16px] md:p-5">
       <input type="hidden" name="session_id" value={sessionId} />
-      <label htmlFor="question" className="text-sm font-medium">
-        Join with your question on this topic
+      <label htmlFor="question" className="text-body font-semibold text-ink">
+        Join with your question
       </label>
+      <p className="mt-0.5 mb-3 text-meta text-ink-2">Keep it to this session&apos;s topic.</p>
       <textarea
         id="question"
         name="question"
         rows={2}
         required
-        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-        placeholder="What do you want covered?"
+        className={`${fieldClass} resize-y`}
+        placeholder="Which part do you want covered?"
         value={question}
         onChange={(e) => setQuestion(e.target.value)}
       />
       <div className="mt-3">
-        <SubmitButton busy={submitting}>Join session</SubmitButton>
+        <SubmitButton busy={submitting} className="w-full sm:w-auto">
+          Join session
+        </SubmitButton>
       </div>
       <FormMessage state={state} />
     </form>

@@ -1,39 +1,37 @@
 import Link from "next/link";
-import { formatSlot, topicPath } from "@/lib/format";
+import { Check } from "lucide-react";
+import { formatDay, formatTime, topicPath } from "@/lib/format";
 import type { SessionCard } from "@/lib/types";
-import { StatusBadge } from "./ui";
+import { isOff, StatusLine } from "./session-status";
 
 export function SessionCardView({ s }: { s: SessionCard }) {
-  const seatsLeft = Math.max(s.cap - s.participant_count, 0);
   return (
     <Link
       href={`/sessions/${s.id}`}
-      className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand/40 hover:shadow"
+      className="sq group block bg-surface p-4 transition-colors duration-150 [--sq-r:16px] hover:bg-[#fbfcfe] md:p-5"
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-slate-500">{topicPath(s)}</p>
-          <h3 className="mt-0.5 font-semibold">{s.topic_name}</h3>
-          <p className="mt-1 text-sm text-slate-600">
-            {s.faculty_name} · {formatSlot(s.starts_at, s.ends_at)}
-          </p>
-          <p className="text-sm text-slate-500">
-            {s.branch_name}
-            {s.room ? ` · ${s.room}` : ""}
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          <StatusBadge status={s.status} />
-          {s.i_joined && <span className="text-xs font-medium text-brand">You&apos;re in</span>}
-        </div>
+        <p className="min-w-0 text-label font-medium text-ink-2">{topicPath(s)}</p>
+        {s.i_joined && (
+          <span className="flex shrink-0 items-center gap-1 text-label font-medium text-accent">
+            <Check aria-hidden className="size-3.5" strokeWidth={2.5} />
+            You&apos;re in
+          </span>
+        )}
       </div>
-      <div className="mt-3 flex items-center gap-2 text-sm">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full bg-brand" style={{ width: `${(s.participant_count / s.cap) * 100}%` }} />
-        </div>
-        <span className="text-slate-600">
-          {s.participant_count}/{s.cap} joined{seatsLeft > 0 && ["open", "pending"].includes(s.status) ? ` · ${seatsLeft} left` : ""}
+      <h3 className="mt-1 font-serif text-card font-semibold text-ink [overflow-wrap:anywhere]">{s.topic_name}</h3>
+      <p className="mt-1 text-meta text-ink-2">
+        {s.faculty_name} · {formatDay(s.starts_at)},{" "}
+        <span className={`font-semibold text-ink ${isOff(s) ? "line-through decoration-1" : ""}`}>
+          {formatTime(s.starts_at)}
         </span>
+      </p>
+      <p className="text-meta text-ink-2">
+        {s.branch_name}
+        {s.room ? ` · ${s.room}` : ""}
+      </p>
+      <div className="mt-3">
+        <StatusLine s={s} />
       </div>
     </Link>
   );

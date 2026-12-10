@@ -1,11 +1,121 @@
 @import "tailwindcss";
 
+/* Design tokens. Light theme only for now; every colour is a token so a dark
+   theme can be added later without touching screens. */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-brand: #1d4ed8;
-  --color-brand-soft: #eff6ff;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-serif4), "Iowan Old Style", Georgia, serif;
+
+  --color-page: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-line: #e2e8f0;
+  --color-ink: #0f1e3a;
+  --color-ink-2: #475569;
+  --color-hint: #64748b;
+  --color-accent: #1e2f4f;
+  --color-accent-hover: #15233d;
+  --color-selected: #e8eef6;
+  --color-ok: #1f7a4d;
+  --color-wait: #92600a;
+  --color-stop: #b42318;
+  --color-stop-tint: #fcedeb;
+
+  /* Type scale: phone sizes; page and section titles grow on laptops. */
+  --text-label: 0.78125rem;
+  --text-label--line-height: 1.35;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-card: 1.125rem;
+  --text-card--line-height: 1.3;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.3;
+  --text-heading-lg: 1.25rem;
+  --text-heading-lg--line-height: 1.3;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-title-lg: 1.75rem;
+  --text-title-lg--line-height: 1.2;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* iPhone Safari zooms into fields with text under 16px; never let that happen. */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Smooth (G2) corners. Every rounded shape carries .sq and a --sq-r radius.
+   Browsers with corner-shape draw a squircle natively (the radius is scaled up
+   because a squircle of the same radius looks tighter). Safari and Firefox get
+   ordinary rounded corners first, then the SquircleFallback script clips the
+   element to the same squircle once the page has loaded. */
+@layer components {
+  .sq {
+    border-radius: var(--sq-r, 16px);
+  }
+  @supports (corner-shape: squircle) {
+    .sq {
+      border-radius: calc(var(--sq-r, 16px) * 1.6);
+      corner-shape: squircle;
+    }
+  }
+  /* A clipped element would lose its outline, so focus shows inside the shape. */
+  .sq:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+}
+
+/* Bottom sheet animation (phones). Respect reduced motion. */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+dialog[open].sheet {
+  animation: sheet-up 220ms var(--ease-out-soft);
+}
+dialog[open].sheet::backdrop {
+  background: rgb(15 30 58 / 0.35);
+  animation: fade-in 200ms ease-out;
+}
+dialog[open].menu::backdrop {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  dialog::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
